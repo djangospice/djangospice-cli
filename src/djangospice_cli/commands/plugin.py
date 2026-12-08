@@ -32,7 +32,7 @@ def install_generated_plugin(config: PluginConfig, repository_path: Path):
 @click.group("plugin")
 def plugin():
     """
-    Generate and manage Djangospice plugins.
+    Generate Djangospice plugin.
     """
 
 
@@ -386,3 +386,8 @@ def check():
         raise click.ClickException(
             f"Plugin validation failed: {exc}"
         )
+
+
+def register_plugin_commands(cli):
+    for name, command in plugin.commands.items():
+        cli.add_command(command, name=f"plugin:{name}")

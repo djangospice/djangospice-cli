@@ -1,110 +1,43 @@
-import click
-import traceback
 
-from djangospice_cli.generators.conf import MODEL_GENERATORS, TEMPLATE_GENERATORS
+import click
+from djangospice_cli.generators.conf import MODEL_GENERATORS,TEMPLATE_GENERATORS
 from djangospice_cli.generators.manager import GeneratorManager
 from djangospice_cli.generators.registry import registry
 
 
-
-@click.command()
-@click.argument("generator", required=False)
-@click.argument("name", required=False)
-@click.option("--app", "app_name", help="Target application.")
-@click.option(
-    "--path",
-    type=click.Path(file_okay=False),
-    help="Custom output directory.",
-)
-@click.option("--force", is_flag=True, help="Overwrite existing files.")
-@click.option(
-    "--dry-run",
-    is_flag=True,
-    help="Preview generated files without writing.",
-)
-@click.option("--namespace", help="Optional namespace.")
-@click.option(
-    "--source-template",
-    type=click.Path(exists=True, dir_okay=False),
-    help="Custom source scaffold template file.",
-)
-@click.option(
-    "--template",
-    "generate_template",
-    is_flag=True,
-    help="Generate only the companion template.",
-)
-@click.option(
-    "--with-template",
-    is_flag=True,
-    help="Generate the artifact and its companion template.",
-)
-@click.option(
-    "--template-path",
-    type=click.Path(file_okay=False),
-    help="Output directory for the companion template.",
-)
-@click.option(
-    "--listener",
-    "listener_name",
-    help="Also generate a listener for this event.",
-)
-@click.option(
-    "--event",
-    "event_name",
-    help="Also generate the associated event for this listener.",
-)
-@click.option(
-    "--model",
-    help="Model associated with the generated form, table or filter.",
-)
-@click.option(
-    "--list",
-    "list_generators",
-    is_flag=True,
-    help="List available generators.",
-)
-def make(
+def execute_make_command(
     generator,
     name,
-    app_name,
-    path,
-    force,
-    dry_run,
-    namespace,
-    source_template,
-    generate_template,
-    with_template,
-    template_path,
-    listener_name,
-    event_name,
-    model,
-    list_generators,
+    *,
+    app_name=None,
+    path=None,
+    force=False,
+    dry_run=False,
+    namespace=None,
+    source_template=None,
+    generate_template=False,
+    with_template=False,
+    template_path=None,
+    listener_name=None,
+    event_name=None,
+    model=None,
 ):
-    """Generate Djangospice application components."""
+    """
+    Execute a generator.
 
-    if list_generators:
-        click.echo("Available generators:")
-
-        generators = registry.all()
-
-        for generator_name, generator_class in sorted(generators.items()):
-            description = (
-                generator_class.description or "No description"
-            )
-
-            click.echo(f"  {generator_name:<16} {description}")
-
-        return
-
-    if not generator or not name:
-        raise click.UsageError(
-            "Provide a generator and name. "
-            "Example: djangospice make widget StudentProfile"
-        )
+    Shared execution logic for:
+        djangospice make model Student
+        djangospice make:model Student
+    """
 
     generator = generator.lower()
 
+    # Validate generator registration.
+    if not registry.get(generator):
+        raise click.ClickException(
+            f"Unknown generator '{generator}'. "
+            "Use 'djangospice make --list' to see available generators."
+        )
 
     # Template generation validation.
     if generate_template and with_template:
@@ -116,8 +49,8 @@ def make(
         generate_template or with_template or template_path
     ) and generator not in TEMPLATE_GENERATORS:
         raise click.UsageError(
-            "Template generation is supported by views, widgets, "
-            "components and mailables."
+            "Template generation is supported by views, widgets "
+            "and components."
         )
 
     # Model binding validation.
@@ -129,11 +62,11 @@ def make(
     if generator in MODEL_GENERATORS and not model:
         raise click.UsageError(
             f"The {generator} generator requires --model. "
-            f"Example: djangospice make {generator} My{generator.title()} "
+            f"Example: djangospice make:{generator} My{generator.title()} "
             "--app myapp --model MyModel"
         )
 
-    # Event and listener generation validation.
+    # Event and listener validation.
     if listener_name and generator != "event":
         raise click.UsageError(
             "--listener can only be used with the event generator."
@@ -169,12 +102,10 @@ def make(
             model=model,
         )
 
-    except Exception:
-        traceback.print_exc()
-
+    except Exception as exc:
         raise click.ClickException(
-            "Generator execution failed. See traceback above."
-        )
+            f"Generator execution failed. {exc}"
+        ) from exc
 
     if dry_run:
         click.echo("Files that would be generated:")
@@ -183,4 +114,135 @@ def make(
         click.echo(f"  {file_path}")
 
     if not dry_run:
-        click.secho("Generation completed.", fg="green")
+        click.secho(
+            "Generation completed.",
+            fg="green",
+        )
+
+    return result
+
+
+def create_make_command(generator_name):
+    """
+    Create a dedicated make:<generator> Click command.
+
+    Example:
+        make:model Student
+        make:mail WelcomeMail
+    """
+
+    @click.command(
+        name=f"make:{generator_name}",
+        help=f"Generate a Djangospice {generator_name}.",
+    )
+    @click.argument("name")
+    @click.option("--app", "app_name", help="Target application.")
+    @click.option(
+        "--path",
+        type=click.Path(file_okay=False),
+        help="Custom output directory.",
+    )
+    @click.option(
+        "--force",
+        is_flag=True,
+        help="Overwrite existing files.",
+    )
+    @click.option(
+        "--dry-run",
+        is_flag=True,
+        help="Preview generated files without writing.",
+    )
+    @click.option("--namespace", help="Optional namespace.")
+    @click.option(
+        "--source-template",
+        type=click.Path(exists=True, dir_okay=False),
+        help="Custom source scaffold template file.",
+    )
+    @click.option(
+        "--template",
+        "generate_template",
+        is_flag=True,
+        help="Generate only the companion template.",
+    )
+    @click.option(
+        "--with-template",
+        is_flag=True,
+        help="Generate artifact and companion template.",
+    )
+    @click.option(
+        "--template-path",
+        type=click.Path(file_okay=False),
+        help="Output directory for companion template.",
+    )
+    @click.option(
+        "--listener",
+        "listener_name",
+        help="Also generate a listener for this event.",
+    )
+    @click.option(
+        "--event",
+        "event_name",
+        help="Also generate an associated event for this listener.",
+    )
+    @click.option(
+        "--model",
+        help="Associated model for form, table or filter.",
+    )
+    @click.pass_context
+    def command(
+        ctx,
+        name,
+        app_name,
+        path,
+        force,
+        dry_run,
+        namespace,
+        source_template,
+        generate_template,
+        with_template,
+        template_path,
+        listener_name,
+        event_name,
+        model,
+    ):
+
+        return execute_make_command(
+            generator_name,
+            name,
+            app_name=app_name,
+            path=path,
+            force=force,
+            dry_run=dry_run,
+            namespace=namespace,
+            source_template=source_template,
+            generate_template=generate_template,
+            with_template=with_template,
+            template_path=template_path,
+            listener_name=listener_name,
+            event_name=event_name,
+            model=model,
+        )
+
+    return command
+
+
+def register_make_commands(cli):
+    """
+    Register make:<generator> commands dynamically.
+
+    The generator registry is the single source of truth.
+    """
+
+    for generator_name in sorted(registry.all().keys()):
+
+        command_name = f"make:{generator_name}"
+
+        # Avoid duplicate registration.
+        if command_name in cli.commands:
+            continue
+
+        cli.add_command(
+            create_make_command(generator_name),
+            name=command_name,
+        )
+

@@ -44,16 +44,15 @@ class AppGenerator(Generator):
             Path("templates") / self.file_name
         )
 
-        schedule_template = (
-            self.builtin_templates_path
-            / "schedule"
-            / "schedule.py.tpl"
-        )
+        schedule_template = safe_path(self.builtin_templates_path, "modules/schedule/schedule.py.tpl")
+
+        schedule_content = self.render_template(schedule_template)
+
 
         files = {
             "__init__.py": "",
             "apps.py": self.render_template("apps.py.tpl"),
-            "schedule.py": self.render_template(schedule_template),
+            "schedule.py": schedule_content,
             "api/__init__.py": "",
             "models/__init__.py": "",
             "views/__init__.py": "",

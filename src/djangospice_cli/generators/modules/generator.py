@@ -8,20 +8,22 @@ class ModuleGenerator(Generator):
     module_directory = None
     apps_directory = "apps"
 
+    
     def output_directory(self):
         apps_root = safe_path(self.project_root, self.apps_directory)
-        
+
         if self.custom_path:
             base = safe_path(self.project_root, self.custom_path)
         elif self.app:
             base = safe_path(apps_root, self.app)
         else:
-            base = safe_path(apps_root)
+            base = apps_root
 
         if self.module_directory:
             base = safe_path(base, self.module_directory)
 
         return base
+
 
     def build_content(self):
         """

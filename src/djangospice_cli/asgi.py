@@ -54,7 +54,6 @@ def configure_django_settings():
     )
 
 
-
 def get_asgi_application():
     settings_module = configure_django_settings()
 
@@ -69,8 +68,13 @@ def get_asgi_application():
         if ":" in application:
             return application
 
-        module, attribute = application.rsplit(".", 1)
-        return f"{module}:{attribute}"
+        if "." in application:
+            module, attribute = application.rsplit(".", 1)
+            return f"{module}:{attribute}"
+
+        raise ValueError(
+            f"Invalid ASGI_APPLICATION setting: {application}"
+        )
 
     parts = settings_module.split(".")
 
@@ -78,9 +82,7 @@ def get_asgi_application():
         project_module = ".".join(
             parts[:parts.index("settings")]
         )
-    elif len(parts) > 1:
-        project_module = ".".join(parts[:-1])
     else:
-        project_module = parts[0]
+        project_module = ".".join(parts[:-1]) if len(parts) > 1 else parts[0]
 
     return f"{project_module}.asgi:application"

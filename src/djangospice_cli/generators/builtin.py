@@ -230,8 +230,8 @@ class ScheduleGenerator(Generator):
     generator_name = "schedule"
     description = "Create an application's schedule registration module."
 
-    template_directory = "schedule"
-    default_template = "schedule/schedule.py.tpl"
+    template_directory = "modules/schedule"
+    default_template = "schedule.py.tpl"
 
     def generate(self):
 

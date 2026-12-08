@@ -74,15 +74,19 @@ class Generator(ABC):
     def builtin_templates_path(self):
         return Path(__file__).parent.parent / "templates"
 
+
+
     def get_template_path(self, filename=None):
         """
-        Resolve a template.
+        Resolve templates using the following precedence:
 
-        Resolution order:
-        1. Explicitly supplied template path.
+        1. Explicit --template argument.
         2. Project-level template override.
-        3. Built-in template.
+        3. Built-in package template.
+
+        Absolute paths passed to render_template() are also supported.
         """
+
         filename = filename or self.default_template
 
         if not filename:
@@ -90,19 +94,36 @@ class Generator(ABC):
                 f"No template specified for {self.generator_type}."
             )
 
+        filename = Path(filename)
+
+        # Explicit template argument.
         if self.template:
-            template_path = Path(self.template)
+            path = Path(self.template)
 
-            if not template_path.is_absolute():
-                template_path = self.project_root / template_path
+            if not path.is_absolute():
+                path = self.project_root / path
 
-            if template_path.is_file():
-                return template_path
+            path = path.resolve()
+
+            if path.is_file():
+                return path
 
             raise FileNotFoundError(
-                f"Specified template not found: {template_path}"
+                f"Specified template not found: {path}"
             )
 
+        # Absolute path passed directly to render_template().
+        if filename.is_absolute():
+            path = filename.resolve()
+
+            if path.is_file():
+                return path
+
+            raise FileNotFoundError(
+                f"Template not found: {path}"
+            )
+
+        # Relative paths must be resolved against a template namespace.
         if not self.template_directory:
             raise ValueError(
                 f"No template directory configured for "
@@ -115,7 +136,7 @@ class Generator(ABC):
             / "templates"
             / self.template_directory
             / filename
-        )
+        ).resolve()
 
         if override.is_file():
             return override
@@ -124,15 +145,20 @@ class Generator(ABC):
             self.builtin_templates_path
             / self.template_directory
             / filename
-        )
+        ).resolve()
 
         if builtin.is_file():
             return builtin
 
         raise FileNotFoundError(
             f"Template '{filename}' not found for "
-            f"generator '{self.generator_type}'."
+            f"generator '{self.generator_type}'.\n"
+            f"Searched:\n"
+            f"  - {override}\n"
+            f"  - {builtin}"
         )
+
+
 
     def context(self):
         return {
