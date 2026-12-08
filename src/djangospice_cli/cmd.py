@@ -1,0 +1,63 @@
+
+import click
+
+from importlib.metadata import version, PackageNotFoundError
+
+from .commands.django import Django
+from .commands.project import create_project, project_info
+from .commands.make import make
+from .commands.plugin import plugin
+from .commands.app import run_app
+from .commands.workers import queue_work, schedule_work, schedule_publish
+from .commands.install import install_dev, install_prod
+
+
+def get_version():
+    try:
+        return version("djangospice-cli")
+    except PackageNotFoundError:
+        return "development"
+
+
+def print_banner():
+    click.secho("Djangospice", fg="cyan", bold=True)
+    click.secho(
+        f"CLI v{get_version()}",
+        fg="white",
+    )
+    click.secho(
+        "The application runtime for Djangospice.",
+        fg="bright_black",
+    )
+    click.echo()
+
+
+@click.group(cls=Django, invoke_without_command=True)
+@click.version_option(
+    package_name="djangospice-cli",
+    prog_name="Djangospice",
+)
+@click.pass_context
+def cli(ctx):
+    """
+    Djangospice command-line interface.
+    """
+    if ctx.invoked_subcommand is None:
+        print_banner()
+
+
+commands = [
+    create_project,
+    project_info,
+    make,
+    plugin,
+    run_app,
+    queue_work,
+    schedule_work,
+    schedule_publish,
+    install_dev,
+    install_prod,
+]
+
+for command in commands:
+    cli.add_command(command)

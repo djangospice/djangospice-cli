@@ -1,0 +1,34 @@
+
+# ==============================================================================
+# Base Project Dependencies
+# ==============================================================================
+
+# Core
+django-environ>=0.14.0
+djangospice>=0.1.0
+
+# API Tokens
+djangorestframework-simplejwt>=5.5.1
+
+# Administration and UI
+django-unfold>=0.110.0
+django-crispy-forms>=2.7
+crispy-tailwind==1.0.3
+django-widget-tweaks>=1.5.1
+django-vite>=3.1.0
+whitenoise>=6.12.0
+
+# API
+drf-spectacular>=0.29.0
+drf-spectacular-sidecar>=2026.9.1
+django-cors-headers>=4.9.0
+
+# Security and access control
+django-oauth-toolkit>=3.4.1
+
+# Email
+django-anymail>=15.0
+
+# Other integrations
+django-simple-menu>=2.1.4
+django-timezone-field>=7.2.2

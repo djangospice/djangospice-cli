@@ -1,0 +1,56 @@
+
+[build-system]
+requires = ["hatchling>=1.24.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "djangospice-cli"
+version = "0.1.0"
+description = "Command-line application runtime for Djangospice."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+
+authors = [
+    { name = "Brian Simpokolwe", email = "briansimpokolwe@gmail.com" }
+]
+
+keywords = [
+    "django",
+    "djangospice",
+    "django-framework",
+    "cli",
+    "application-runtime"
+]
+
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Framework :: Django",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Operating System :: OS Independent"
+]
+
+dependencies = [
+    "celery>=5.7",
+    "django>=6.0",
+    "requests>=2.34",
+    "semver>=3.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/djangospice/djangospice-cli"
+Documentation = "https://github.com/djangospice/djangospice-cli#readme"
+Source = "https://github.com/djangospice/djangospice-cli"
+Issues = "https://github.com/djangospice/djangospice-cli/issues"
+
+[project.scripts]
+djangospice = "djangospice_cli:cli"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/djangospice_cli"]
+sources = ["src"]

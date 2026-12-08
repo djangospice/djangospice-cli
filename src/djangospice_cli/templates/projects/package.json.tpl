@@ -1,0 +1,25 @@
+
+{
+    "name": "$project_slug",
+    "version": "0.1.0",
+    "private": true,
+    "description": "$project_name",
+    "scripts": {
+        "dev": "vite",
+        "build": "vite build"
+    },
+    "devDependencies": {
+        "esbuild": "^0.28.2",
+        "vite": "^7.3.1"
+    },
+    "dependencies": {
+        "@fortawesome/fontawesome-free": "^7.1.0",
+        "@tailwindcss/vite": "^4.1.18",
+        "alpinejs": "^3.15.5",
+        "htmx.org": "^2.0.8",
+        "tailwindcss": "^4.1.18"
+    },
+    "allowScripts": {
+        "esbuild@0.28.2": true
+    }
+}
