@@ -18,6 +18,8 @@ class ProjectGenerator(Generator):
 
     template_directory = "projects"
     default_template = "manage.py.tpl"
+    apps_directory = "apps"
+    bin_directory = "bin"
 
     DEFAULT_APPLICATIONS = (
         "users",
@@ -117,7 +119,7 @@ class ProjectGenerator(Generator):
         source_directory = (
             self.builtin_templates_path
             / self.template_directory
-            / "bin"
+            / self.bin_directory
         )
 
         if not source_directory.is_dir():
@@ -134,7 +136,7 @@ class ProjectGenerator(Generator):
 
             target = (
                 self.layout.project_directory
-                / "bin"
+                / self.bin_directory
                 / relative_path
             )
 
@@ -161,7 +163,7 @@ class ProjectGenerator(Generator):
 
         for filename in APPLICATION_FILES[app_name]:
 
-            template = f"apps/{app_name}/{filename}.tpl"
+            template = f"{self.apps_directory}/{app_name}/{filename}.tpl"
 
             content = self.render_template(
                 template,
