@@ -21,6 +21,7 @@ def execute_make_command(
     listener_name=None,
     event_name=None,
     model=None,
+    minimal=False,
 ):
     """
     Execute a generator.
@@ -100,6 +101,7 @@ def execute_make_command(
             listener=listener_name,
             event=event_name,
             model=model,
+            minimal=minimal,
         )
 
     except Exception as exc:
@@ -129,66 +131,9 @@ def create_make_command(generator_name):
     Example:
         make:model Student
         make:mail WelcomeMail
+        make:app admissions --minimal
     """
 
-    @click.command(
-        name=f"make:{generator_name}",
-        help=f"Generate a Djangospice {generator_name}.",
-    )
-    @click.argument("name")
-    @click.option("--app", "app_name", help="Target application.")
-    @click.option(
-        "--path",
-        type=click.Path(file_okay=False),
-        help="Custom output directory.",
-    )
-    @click.option(
-        "--force",
-        is_flag=True,
-        help="Overwrite existing files.",
-    )
-    @click.option(
-        "--dry-run",
-        is_flag=True,
-        help="Preview generated files without writing.",
-    )
-    @click.option("--namespace", help="Optional namespace.")
-    @click.option(
-        "--source-template",
-        type=click.Path(exists=True, dir_okay=False),
-        help="Custom source scaffold template file.",
-    )
-    @click.option(
-        "--template",
-        "generate_template",
-        is_flag=True,
-        help="Generate only the companion template.",
-    )
-    @click.option(
-        "--with-template",
-        is_flag=True,
-        help="Generate artifact and companion template.",
-    )
-    @click.option(
-        "--template-path",
-        type=click.Path(file_okay=False),
-        help="Output directory for companion template.",
-    )
-    @click.option(
-        "--listener",
-        "listener_name",
-        help="Also generate a listener for this event.",
-    )
-    @click.option(
-        "--event",
-        "event_name",
-        help="Also generate an associated event for this listener.",
-    )
-    @click.option(
-        "--model",
-        help="Associated model for form, table or filter.",
-    )
-    @click.pass_context
     def command(
         ctx,
         name,
@@ -204,8 +149,8 @@ def create_make_command(generator_name):
         listener_name,
         event_name,
         model,
+        minimal=False,
     ):
-
         return execute_make_command(
             generator_name,
             name,
@@ -221,9 +166,84 @@ def create_make_command(generator_name):
             listener_name=listener_name,
             event_name=event_name,
             model=model,
+            minimal=minimal,
         )
 
-    return command
+    decorators = [
+        click.argument("name"),
+        click.option("--app", "app_name", help="Target application."),
+        click.option(
+            "--path",
+            type=click.Path(file_okay=False),
+            help="Custom output directory.",
+        ),
+        click.option(
+            "--force",
+            is_flag=True,
+            help="Overwrite existing files.",
+        ),
+        click.option(
+            "--dry-run",
+            is_flag=True,
+            help="Preview generated files without writing.",
+        ),
+        click.option("--namespace", help="Optional namespace."),
+        click.option(
+            "--source-template",
+            type=click.Path(exists=True, dir_okay=False),
+            help="Custom source scaffold template file.",
+        ),
+        click.option(
+            "--template",
+            "generate_template",
+            is_flag=True,
+            help="Generate only the companion template.",
+        ),
+        click.option(
+            "--with-template",
+            is_flag=True,
+            help="Generate artifact and companion template.",
+        ),
+        click.option(
+            "--template-path",
+            type=click.Path(file_okay=False),
+            help="Output directory for companion template.",
+        ),
+        click.option(
+            "--listener",
+            "listener_name",
+            help="Also generate a listener for this event.",
+        ),
+        click.option(
+            "--event",
+            "event_name",
+            help="Also generate an associated event for this listener.",
+        ),
+        click.option(
+            "--model",
+            help="Associated model for form, table or filter.",
+        ),
+        click.pass_context,
+    ]
+
+    # App-specific options.
+    if generator_name == "app":
+        decorators.append(
+            click.option(
+                "--minimal",
+                is_flag=True,
+                default=False,
+                help="Generate only the essential application files.",
+            )
+        )
+
+    for decorator in reversed(decorators):
+        command = decorator(command)
+
+    return click.command(
+        name=f"make:{generator_name}",
+        help=f"Generate a Djangospice {generator_name}.",
+    )(command)
 
 
 def register_make_commands(cli):

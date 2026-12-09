@@ -6,7 +6,7 @@ from djangospice_cli.generators.generator import Generator
 
 
 class AppGenerator(Generator):
-    """Generate the standard directory structure for a Djangospice application."""
+    """Generate the directory structure for a Djangospice application."""
 
     generator_name = "app"
     description = "Create a Djangospice application."
@@ -18,6 +18,10 @@ class AppGenerator(Generator):
     def generate(self):
         """
         Prepare the application structure for generation.
+
+        Supports:
+            --minimal: Generate only essential application files.
+            Default:   Generate the complete application structure.
 
         All files are staged as artifacts. No filesystem writes are
         performed here; the GeneratorManager handles committing them.
@@ -44,35 +48,46 @@ class AppGenerator(Generator):
             Path("templates") / self.file_name
         )
 
-        schedule_template = safe_path(self.builtin_templates_path, "modules/schedule/schedule.py.tpl")
-
-        schedule_content = self.render_template(schedule_template)
-
-
+        # Essential application files.
         files = {
             "__init__.py": "",
+            "urls.py": "",
             "apps.py": self.render_template("apps.py.tpl"),
-            "schedule.py": schedule_content,
-            "api/__init__.py": "",
-            "models/__init__.py": "",
-            "views/__init__.py": "",
-            "forms/__init__.py": "",
-            "tables/__init__.py": "",
-            "filters/__init__.py": "",
-            "widgets/__init__.py": "",
-            "components/__init__.py": "",
-            "events/__init__.py": "",
-            "listeners/__init__.py": "",
-            "jobs/__init__.py": "",
-            "notifications/__init__.py": "",
-            "mails/__init__.py": "",
-            # Templates.
-            "templates/__init__.py": "",
-            f"{template_root}/views/.gitkeep": "",
-            f"{template_root}/widgets/.gitkeep": "",
-            f"{template_root}/components/.gitkeep": "",
-            f"{template_root}/mails/.gitkeep": "",
+            "schedule.py": self.render_template(
+                safe_path(
+                    self.builtin_templates_path,
+                    "modules/schedule/schedule.py.tpl",
+                )
+            ),
         }
+
+        minimal = self.options.get("minimal", False)
+
+        # Standard application structure.
+        if not minimal:
+            files.update({
+                "api/__init__.py": "",
+                "models/__init__.py": "",
+                "views/__init__.py": "",
+                "forms/__init__.py": "",
+                "tables/__init__.py": "",
+                "filters/__init__.py": "",
+                "widgets/__init__.py": "",
+                "components/__init__.py": "",
+                "events/__init__.py": "",
+                "listeners/__init__.py": "",
+                "jobs/__init__.py": "",
+                "notifications/__init__.py": "",
+                "mails/__init__.py": "",
+
+                # Template package.
+                "templates/__init__.py": "",
+
+                f"{template_root.as_posix()}/views/.gitkeep": "",
+                f"{template_root.as_posix()}/widgets/.gitkeep": "",
+                f"{template_root.as_posix()}/components/.gitkeep": "",
+                f"{template_root.as_posix()}/mails/.gitkeep": "",
+            })
 
         targets = []
 
@@ -89,7 +104,7 @@ class AppGenerator(Generator):
             )
             targets.append(apps_init)
 
-        # Prepare the application files and directories.
+        # Prepare application files and directories.
         for filename, content in files.items():
             target = safe_path(
                 app_path,

@@ -36,7 +36,7 @@ PROJECT_FILES = {
     "requirements/development.txt": "requirements/development.txt.tpl",
 
     "static/js/app.js": "static/js/app.js.tpl",
-    "static/js/core.js": "static/js/core.js.tpl",
+    "static/js/libs.js": "static/js/libs.js.tpl",
     "static/css/app.css": "static/css/app.css.tpl",
     "static/css/theme.css": "static/css/theme.css.tpl",
 }

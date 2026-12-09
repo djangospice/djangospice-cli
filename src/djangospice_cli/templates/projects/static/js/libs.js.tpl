@@ -1,11 +1,9 @@
-/**
- * Project Libraries
- */
-
 import htmx from "htmx.org";
 import Alpine from "alpinejs";
 
-export const LibrariesInitializer = {
+
+export const Libraries = {
+    
     initialize(app) {
         globalThis.htmx = htmx;
         globalThis.Alpine = Alpine;
@@ -14,16 +12,12 @@ export const LibrariesInitializer = {
             htmx,
             Alpine,
         };
+
+        this.configureAlpine(app);
+        this.configureHTMX(app);
     },
-};
 
-
-/**
- * Alpine.js Integration
- */
-
-export const AlpineInitializer = {
-    initialize(app) {
+    configureAlpine(app) {
         const Alpine = app.libraries?.Alpine;
 
         if (!Alpine) {
@@ -34,15 +28,8 @@ export const AlpineInitializer = {
 
         Alpine.start();
     },
-};
 
-
-/**
- * HTMX Integration
- */
-
-export const HtmxInitializer = {
-    initialize(app) {
+    configureHTMX(app) {
         const htmx = app.libraries?.htmx;
 
         if (!htmx) {
@@ -65,3 +52,4 @@ export const HtmxInitializer = {
         );
     },
 };
+

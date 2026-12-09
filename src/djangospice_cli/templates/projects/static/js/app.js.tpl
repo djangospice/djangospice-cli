@@ -1,14 +1,10 @@
-import "@/css/theme.css";
 import "@/css/app.css";
 
-
-import {LibrariesInitializer,AlpineInitializer,HtmxInitializer} from "./core.js";
+import {Libraries } from "./libs.js";
 
 const app = globalThis.djangospice;
 
-app.initializers.register("libraries", LibrariesInitializer);
-app.initializers.register("htmx", HtmxInitializer);
-app.initializers.register("alpine", AlpineInitializer);
+app.initializers.register("libraries", Libraries);
 
 app.start().catch((error) => {
     console.error(
