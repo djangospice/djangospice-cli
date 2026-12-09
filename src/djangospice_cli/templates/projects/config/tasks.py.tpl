@@ -4,9 +4,9 @@ import os
 from celery import Celery
 
 
-os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.local")
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.local")
 
-app = Celery("$project_module")
+app = Celery("djangomis")
 
 app.config_from_object("django.conf:settings", namespace="CELERY")
 

@@ -1,13 +1,12 @@
 import click
 
-from djangospice_cli.celery import run_worker, run_beat
+from djangospice_cli.tasks import run_worker, run_beat
 
 
 @click.command("queue:work")
 @click.option(
     "--queue",
     "queue_name",
-    default="djangospice_queue",
     show_default=True,
     help="Name of the queue to consume.",
 )
@@ -27,18 +26,10 @@ from djangospice_cli.celery import run_worker, run_beat
         case_sensitive=False,
     ),
 )
-@click.option(
-    "--app",
-    "app_path",
-    default="bootstrap.celery",
-    show_default=True,
-    help="Celery application import path.",
-)
-def queue_work(queue_name, concurrency, loglevel, app_path):
+def queue_work(queue_name, concurrency, loglevel):
     """Start the Djangospice queue worker."""
     run_worker(
         queue_name=queue_name,
-        app_path=app_path,
         concurrency=concurrency,
         loglevel=loglevel,
         worker_name="Djangospice queue worker",
@@ -49,9 +40,9 @@ def queue_work(queue_name, concurrency, loglevel, app_path):
 @click.option(
     "--queue",
     "queue_name",
-    default="djangospice_schedule",
+    default="schedule",
     show_default=True,
-    help="Name of the scheduling queue to consume.",
+    help="Name of the queue to consume.",
 )
 @click.option(
     "--concurrency",
@@ -69,18 +60,11 @@ def queue_work(queue_name, concurrency, loglevel, app_path):
         case_sensitive=False,
     ),
 )
-@click.option(
-    "--app",
-    "app_path",
-    default="bootstrap.celery",
-    show_default=True,
-    help="Celery application import path.",
-)
-def schedule_work(queue_name, concurrency, loglevel, app_path):
+
+def schedule_work(queue_name, concurrency, loglevel):
     """Start the Djangospice schedule worker."""
     run_worker(
         queue_name=queue_name,
-        app_path=app_path,
         concurrency=concurrency,
         loglevel=loglevel,
         worker_name="Djangospice schedule worker",
@@ -88,13 +72,6 @@ def schedule_work(queue_name, concurrency, loglevel, app_path):
 
 
 @click.command("schedule:publish")
-@click.option(
-    "--app",
-    "app_path",
-    default="bootstrap.celery",
-    show_default=True,
-    help="Celery application import path.",
-)
 @click.option(
     "--loglevel",
     default="INFO",
@@ -104,7 +81,7 @@ def schedule_work(queue_name, concurrency, loglevel, app_path):
         case_sensitive=False,
     ),
 )
-def schedule_publish(app_path, loglevel):
+def schedule_publish(loglevel):
     """Start the Djangospice scheduling service."""
-    run_beat(app_path, loglevel)
+    run_beat(loglevel)
 

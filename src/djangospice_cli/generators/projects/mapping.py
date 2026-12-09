@@ -12,19 +12,19 @@ PROJECT_FILES = {
 
     "templates/base.html": "templates/base.html.tpl",
 
-    "bootstrap/__init__.py": "bootstrap/__init__.py.tpl",
-    "bootstrap/celery.py": "bootstrap/celery.py.tpl",
-    "bootstrap/routes.py": "bootstrap/routes.py.tpl",
-    "bootstrap/asgi.py": "bootstrap/asgi.py.tpl",
-    "bootstrap/wsgi.py": "bootstrap/wsgi.py.tpl",
-
     "config/__init__.py": "config/__init__.py.tpl",
-    "config/base.py": "config/base.py.tpl",
-    "config/apps.py": "config/apps.py.tpl",
-    "config/api.py": "config/api.py.tpl",
-    "config/local.py": "config/local.py.tpl",
-    "config/production.py": "config/production.py.tpl",
-    "config/test.py": "config/test.py.tpl",
+    "config/asgi.py": "config/asgi.py.tpl",
+    "config/routes.py": "config/routes.py.tpl",
+    "config/tasks.py": "config/tasks.py.tpl",
+    "config/wsgi.py": "config/wsgi.py.tpl",
+
+    "config/settings/__init__.py": "config/settings/__init__.py.tpl",
+    "config/settings/api.py": "config/settings/api.py.tpl",
+    "config/settings/apps.py": "config/settings/apps.py.tpl",
+    "config/settings/base.py": "config/settings/base.py.tpl",
+    "config/settings/local.py": "config/settings/local.py.tpl",
+    "config/settings/production.py": "config/settings/production.py.tpl",
+    "config/settings/test.py": "config/settings/test.py.tpl",
 
     "errors/__init__.py": "errors/__init__.py.tpl",
     "errors/middleware.py": "errors/middleware.py.tpl",

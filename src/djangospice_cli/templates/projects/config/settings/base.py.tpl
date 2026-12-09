@@ -10,7 +10,7 @@ from djangospice.discovery import packages
 from .apps import APPS
 
 
-BASE_DIR = Path(__file__).resolve(strict=True).parent.parent
+BASE_DIR = Path(__file__).resolve(strict=True).parent.parent.parent
 APPS_DIR = BASE_DIR / "apps"
 
 env = environ.Env()
@@ -294,6 +294,7 @@ REDIS_URL = env("REDIS_URL", default="redis://localhost:6379/0")
 
 CELERY_BROKER_URL = REDIS_URL
 CELERY_RESULT_BACKEND = CELERY_BROKER_URL
+CELERY_TASK_DEFAULT_QUEUE = "celery"
 
 CELERY_RESULT_EXTENDED = True
 CELERY_RESULT_BACKEND_ALWAYS_RETRY = True
@@ -308,8 +309,6 @@ CELERY_TASK_SOFT_TIME_LIMIT = 72000
 
 CELERY_WORKER_SEND_TASK_EVENTS = True
 CELERY_TASK_SEND_SENT_EVENT = True
-
-CELERY_TASK_TENANT_CACHE_SECONDS = 30
 
 CELERY_BEAT_SCHEDULER = "django_celery_beat.schedulers:DatabaseScheduler"
 
@@ -397,14 +396,14 @@ CAPTCHA_KIT = {
 
     "PROVIDERS": {
         "turnstile": {
-            "SITE_KEY": env("TURNSTILE_SITE_KEY"),
-            "SECRET_KEY": env("TURNSTILE_SECRET_KEY"),
+            "SITE_KEY": env("TURNSTILE_SITE_KEY", default=""),
+            "SECRET_KEY": env("TURNSTILE_SECRET_KEY", default=""),
             "TIMEOUT": 5,
         },
 
         "hcaptcha": {
-            "SITE_KEY": env("HCAPTCHA_SITE_KEY"),
-            "SECRET_KEY": env("HCAPTCHA_SECRET_KEY"),
+            "SITE_KEY": env("HCAPTCHA_SITE_KEY", default=""),
+            "SECRET_KEY": env("HCAPTCHA_SECRET_KEY", default=""),
         },
     },
 }

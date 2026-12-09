@@ -11,7 +11,6 @@ class ProjectLayout:
     project_name: str
     project_directory: Path
 
-    bootstrap_directory: Path
     apps_directory: Path
     config_directory: Path
     errors_directory: Path
@@ -46,7 +45,6 @@ class ProjectLayoutResolver:
             project_name=project_name,
             project_directory=project_directory,
 
-            bootstrap_directory=directory("bootstrap"),
             apps_directory=directory("apps"),
             assets_directory=directory("assets"),
             config_directory=directory("config"),

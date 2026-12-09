@@ -4,7 +4,7 @@
 # ==============================================================================
 
 DJANGO_READ_DOT_ENV_FILE=True
-DJANGO_SETTINGS_MODULE=config.local
+DJANGO_SETTINGS_MODULE=config.settings.local
 DJANGO_SECRET_KEY=
 DJANGO_ADMIN_URL=admin/
 DJANGO_HOST=localhost

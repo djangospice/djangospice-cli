@@ -10,7 +10,7 @@ cd "$APP_DIR"
 activate_venv
 
 export PYTHONPATH="$APP_DIR"
-export DJANGO_SETTINGS_MODULE="config.production"
+export DJANGO_SETTINGS_MODULE="config.settings.production"
 
 echo "Starting Djangospice Schedule..."
 

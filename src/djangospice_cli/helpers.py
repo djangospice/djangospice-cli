@@ -190,6 +190,3 @@ def run_django_command(args, project=None, **kwargs):
         cwd=project.root,
         **kwargs,
     )
-
-
-

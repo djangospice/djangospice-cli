@@ -4,11 +4,13 @@ from celery.app.utils import find_app
 from celery.apps.beat import Beat
 
 
+CELERY_APP_PATH = "config.tasks"
+CELERY_QUEUE_NAME = "celery"
+
 
 def run_worker(
     *,
     queue_name,
-    app_path="bootstrap.celery",
     concurrency=4,
     loglevel="INFO",
     without_gossip=True,
@@ -22,6 +24,11 @@ def run_worker(
     concurrency value and Celery's default pool.
     """
     try:
+        app_path=CELERY_APP_PATH
+
+        if queue_name is None:
+            queue_name = CELERY_QUEUE_NAME
+
         celery_app = find_app(app_path)
 
         worker_options = {
@@ -41,7 +48,7 @@ def run_worker(
         click.echo(
             f"Starting {description} for queue: {queue_name}"
         )
-        click.echo(f"Celery application: {app_path}")
+        click.echo(f"Task application: {app_path}")
 
         celery_app.Worker(**worker_options).start()
 
@@ -58,13 +65,15 @@ def run_worker(
 
 
 
-def run_beat(app_path: str, loglevel: str):
+def run_beat(loglevel: str):
   
     try:
+        app_path=CELERY_APP_PATH
+        
         celery_app = find_app(app_path)
 
         click.echo("Starting Djangospice scheduler service.")
-        click.echo(f"Celery application: {app_path}")
+        click.echo(f"Task application: {app_path}")
 
         Beat(app=celery_app, loglevel=loglevel.upper()).run()
 
