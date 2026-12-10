@@ -200,7 +200,7 @@ class TableGenerator(ModelBindingMixin, ModuleGenerator):
 class TableWidgetGenerator(ModelBindingMixin, ModuleGenerator):
     """Generate a Djangospice table widget."""
 
-    generator_name = "table_widget"
+    generator_name = "tablewidget"
     description = "Create a Djangospice table widget."
 
     module_directory = "widgets"

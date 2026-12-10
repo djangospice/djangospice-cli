@@ -56,10 +56,10 @@ DATABASES = {
 # URLS
 # ------------------------------------------------------------------------------
 
-ROOT_URLCONF = "bootstrap.routes"
+ROOT_URLCONF = "config.routes"
 
-WSGI_APPLICATION = "bootstrap.wsgi.application"
-ASGI_APPLICATION = "bootstrap.asgi.application"
+WSGI_APPLICATION = "config.wsgi.application"
+ASGI_APPLICATION = "config.asgi.application"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

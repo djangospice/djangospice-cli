@@ -1,5 +1,5 @@
 from djangospice.widget import widget
-from djangospice.table.widget import TableWidget
+from djangospice.table import TableWidget
 $model_import
 
 

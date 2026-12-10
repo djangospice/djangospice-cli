@@ -53,7 +53,7 @@ from pathlib import Path
 @click.option(
     "--asgi-app",
     "application",
-    default="bootstrap.asgi:application",
+    default="config.asgi:application",
     show_default=True,
     help="Django ASGI application import path.",
 )

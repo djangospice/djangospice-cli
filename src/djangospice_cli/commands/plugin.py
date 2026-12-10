@@ -36,7 +36,6 @@ def plugin():
     """
 
 
-
 @plugin.command("create")
 @click.argument("name", required=False)
 @click.argument("path", required=False)
@@ -245,7 +244,6 @@ def create(name, path, official, editable, force, dry_run):
             raise click.ClickException(
                 f"Plugin generation failed: {exc}"
             )
-
 
 
 @plugin.command("install")

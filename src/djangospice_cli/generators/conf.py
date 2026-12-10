@@ -10,5 +10,5 @@ MODEL_GENERATORS = {
     "form",
     "table",
     "filter",
-    "table_widget"
+    "tablewidget"
 }
