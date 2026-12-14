@@ -71,7 +71,7 @@ def schedule_work(queue_name, concurrency, loglevel):
     )
 
 
-@click.command("schedule:publish")
+@click.command("schedule:beat")
 @click.option(
     "--loglevel",
     default="INFO",
@@ -81,7 +81,7 @@ def schedule_work(queue_name, concurrency, loglevel):
         case_sensitive=False,
     ),
 )
-def schedule_publish(loglevel):
-    """Start the Djangospice scheduling service."""
+def schedule_beat(loglevel):
+    """Start Celery beat service."""
     run_beat(loglevel)
 
