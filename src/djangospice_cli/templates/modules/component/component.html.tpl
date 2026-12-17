@@ -1,3 +1,3 @@
-<div {{widget.attrs}} >
+<div>
     <!-- Component content -->
 </div>
