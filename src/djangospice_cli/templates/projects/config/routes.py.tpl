@@ -37,7 +37,7 @@ urlpatterns += [
 urlpatterns += i18n_patterns(
     path(settings.ADMIN_URL, admin.site.urls),
     path("accounts/", include("allauth.urls")),
-    path("", http_urlpatterns()),
+    *http_urlpatterns(),
 )
 
 
