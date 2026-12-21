@@ -19,3 +19,6 @@ dependencies = [
 
 [tool.hatch.build.targets.wheel]
 packages = ["$package_directory"]
+
+[project.entry-points."$project_entry_point"]
+$app_label = "$module_name.apps:$plugin_class_name"

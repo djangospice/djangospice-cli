@@ -1,9 +1,11 @@
-
 from dataclasses import asdict, dataclass, fields
 from pathlib import Path
-from typing import Optional
+from typing import Literal, Optional
 
 from djangospice_cli.utils import verbose_case
+
+
+PackageMode = Literal["regular", "namespace"]
 
 
 @dataclass
@@ -13,7 +15,6 @@ class PluginConfig:
     author: str
     author_email: str
     license: str
-    official: bool
     editable: bool
     output_dir: Path
 
@@ -21,12 +22,19 @@ class PluginConfig:
     repo_name: Optional[str] = None
     pkg_name: Optional[str] = None
 
+    package_mode: PackageMode = "regular"
+
+    def __post_init__(self):
+        if self.package_mode not in {"regular", "namespace"}:
+            raise ValueError(
+                "package_mode must be either 'regular' or 'namespace'."
+            )
+
+        self.output_dir = Path(self.output_dir)
+
     @property
     def verbose_name(self):
-        if not self.pkg_name:
-            return verbose_case(self.name)
-
-        return verbose_case(self.pkg_name)
+        return verbose_case(self.pkg_name or self.name)
 
     def to_dict(self) -> dict:
         data = asdict(self)

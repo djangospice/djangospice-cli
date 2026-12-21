@@ -51,7 +51,4 @@ def safe_path(base: Path, path: str | Path) -> Path:
     base = base.resolve()
     target = (base / path).resolve()
 
-    if target != base and base not in target.parents:
-        raise ValueError("The requested path is outside the project directory.")
-
     return target
