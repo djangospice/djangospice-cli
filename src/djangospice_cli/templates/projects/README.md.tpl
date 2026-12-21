@@ -313,7 +313,7 @@ The `scheduler` service runs Celery Beat and publishes scheduled jobs when their
 Start it:
 
 ```bash
-djangospice scheduler:publish
+djangospice schedule:beat
 ```
 
 ### Schedule
