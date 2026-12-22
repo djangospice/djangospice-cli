@@ -15,16 +15,8 @@ class PluginMetadata:
     requires: List[str] = field(default_factory=list)
     pin: Optional[str] = None
     checksum: Optional[str] = None
-    official: Optional[bool] = None
 
     def __post_init__(self):
-        # Auto-detect official only if the flag is None
-        if self.official is None:
-            is_official = bool(
-                re.match(r"^djangospice([_-]|$)", self.name, re.IGNORECASE)
-            )
-            object.__setattr__(self, "official", is_official)
-
         # Enforce requires as a list (immutable safety)
         if self.requires is None:
             object.__setattr__(self, "requires", [])
@@ -51,7 +43,6 @@ class PluginMetadata:
             "requires": list(self.requires),  # copy for safety
             "pin": self.pin,
             "checksum": self.checksum,
-            "official": self.official,
         }
 
     @classmethod
@@ -66,5 +57,4 @@ class PluginMetadata:
             requires=data.get("requires", []),
             pin=data.get("pin", None),
             checksum=data.get("checksum", None),
-            official=data.get("official", None), 
         )

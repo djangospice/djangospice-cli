@@ -1,11 +1,33 @@
 import re
 import click
+import keyword
 
 
-def validate_name(name: str) -> str:
-    if not re.match(r"^[A-Za-z0-9_\-]+$", name):
-        raise click.BadParameter("Name can only contain letters, numbers, dashes, and undersdjangospices.")
-    return name
+def validate_name(value: str) -> str:
+
+    value = value.strip()
+
+    if not value:
+        raise ValueError("Plugin name cannot be empty.")
+
+    # Normalize distribution-style hyphens into Python identifiers.
+    parts = value.split(".")
+
+    if any(not part for part in parts):
+        raise ValueError(
+            "Plugin name cannot contain empty namespace components."
+        )
+
+    for part in parts:
+        normalized = part.replace("-", "_")
+
+        if not normalized.isidentifier() or keyword.iskeyword(normalized):
+            raise ValueError(
+                "Each plugin name component must be a valid Python "
+                "identifier and cannot be a Python keyword."
+            )
+
+    return value
 
 
 def validate_version(version: str) -> str:

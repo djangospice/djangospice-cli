@@ -1,4 +1,4 @@
-# $plugin_name
+# $repository_name
 
 $plugin_description
 
@@ -12,7 +12,6 @@ $plugin_description
 | Author | $plugin_author |
 | Email | $plugin_author_email |
 | License | $plugin_license |
-| Official | $official_label |
 
 ## Installation
 

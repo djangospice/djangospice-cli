@@ -1,4 +1,4 @@
-import tempfile
+
 import zipfile
 import click
 
@@ -6,15 +6,26 @@ from pathlib import Path
 
 from djangospice_cli.exceptions import WizardExit, WizardRestart
 from djangospice_cli.prompts import ask, choose
-from djangospice_cli.validate import validate_email, validate_name, validate_version
+from djangospice_cli.validate import (
+    validate_email,
+    validate_name,
+    validate_version,
+)
 
-from djangospice_cli.generators.plugins import PluginGenerator, PluginConfig
+from djangospice_cli.generators.plugins import (
+    PluginGenerator,
+    PluginConfig,
+)
 from djangospice_cli.plugins.pip import pip_install_editable
 from djangospice_cli.plugins import plugin_installer
 
 
+def install_generated_plugin(
+    config: PluginConfig,
+    repository_path: Path,
+):
+    """Install a generated plugin in editable mode."""
 
-def install_generated_plugin(config: PluginConfig, repository_path: Path):
     if not config.editable:
         return
 
@@ -31,23 +42,31 @@ def install_generated_plugin(config: PluginConfig, repository_path: Path):
 
 @click.group("plugin")
 def plugin():
-    """
-    Generate Djangospice plugin.
-    """
+    """Manage Djangospice plugins."""
 
 
 @plugin.command("create")
 @click.argument("name", required=False)
 @click.argument("path", required=False)
 @click.option(
-    "--official",
-    is_flag=True,
-    help="Mark this as an official plugin.",
-)
-@click.option(
     "--editable/--no-editable",
     default=None,
     help="Install the generated plugin in editable mode.",
+)
+@click.option(
+    "--package-mode",
+    type=click.Choice(
+        ["regular", "namespace"],
+        case_sensitive=False,
+    ),
+    default="regular",
+    show_default=True,
+    help="Python package layout mode.",
+)
+@click.option(
+    "--minimal",
+    is_flag=True,
+    help="Generate only essential plugin files.",
 )
 @click.option(
     "--force",
@@ -59,10 +78,16 @@ def plugin():
     is_flag=True,
     help="Preview generated files without writing them.",
 )
-def create(name, path, official, editable, force, dry_run):
-    """
-    Create a new Djangospice plugin.
-    """
+def create(
+    name,
+    path,
+    editable,
+    package_mode,
+    minimal,
+    force,
+    dry_run,
+):
+    """Create a new Djangospice plugin."""
 
     while True:
         try:
@@ -77,19 +102,17 @@ def create(name, path, official, editable, force, dry_run):
                 "or 'restart' to start over.\n"
             )
 
-            if not name:
-                name = ask(
-                    "1 Enter plugin name",
-                    validator=validate_name,
-                )
+            plugin_name = name or ask(
+                "1 Enter plugin name",
+                validator=validate_name,
+            )
 
-            if not path:
-                path = ask(
-                    "2 Enter output path",
-                    default="plugins",
-                )
+            output_path = path or ask(
+                "2 Enter output path",
+                default="plugins",
+            )
 
-            output_dir = Path(path)
+            output_dir = Path(output_path)
 
             version = ask(
                 "3 Enter version",
@@ -128,28 +151,24 @@ def create(name, path, official, editable, force, dry_run):
                 1,
             )
 
-            if editable is None:
-                editable = click.confirm(
-                    "8 Do you want the plugin in editable mode?",
+            install_editable = editable
+
+            if install_editable is None:
+                install_editable = click.confirm(
+                    "8 Install the plugin in editable mode?",
                     default=True,
                 )
 
-            if not official:
-                official = click.confirm(
-                    "9 Is this an official plugin?",
-                    default=False,
-                )
-
             config = PluginConfig(
-                name=name,
+                name=plugin_name,
                 version=version,
                 description=description,
                 author=author,
                 author_email=author_email,
                 license=license_name,
-                official=official,
-                editable=editable,
+                editable=install_editable,
                 output_dir=output_dir,
+                package_mode=package_mode,
             )
 
             click.secho(
@@ -163,6 +182,10 @@ def create(name, path, official, editable, force, dry_run):
                     f"   {field.replace('_', ' ').capitalize()}: "
                     f"{value}"
                 )
+
+            click.echo(
+                f"   Minimal: {minimal}"
+            )
 
             if not click.confirm(
                 "\nConfirm and generate plugin?",
@@ -179,6 +202,7 @@ def create(name, path, official, editable, force, dry_run):
                 project_root=Path.cwd(),
                 force=force,
                 dry_run=dry_run,
+                minimal=minimal,
             )
 
             click.echo(
@@ -208,16 +232,14 @@ def create(name, path, official, editable, force, dry_run):
                 bold=True,
             )
 
-            install_generated_plugin(config, generator.layout.repository)
-
             for filename in result["files"]:
                 click.echo(f"  {filename}")
 
-            if config.editable:
-                click.echo(
-                    "\nEditable installation will be handled "
-                    "after the generation workflow is integrated."
-                )
+            # Installation happens only after successful commit.
+            install_generated_plugin(
+                config,
+                generator.layout.repository,
+            )
 
             return
 
@@ -226,8 +248,11 @@ def create(name, path, official, editable, force, dry_run):
                 "\nRestarting wizard...\n",
                 fg="yellow",
             )
+
+            # Reset wizard inputs.
             name = None
             path = None
+
             continue
 
         except WizardExit:
@@ -250,11 +275,11 @@ def create(name, path, official, editable, force, dry_run):
 @click.argument("source", required=True)
 @click.argument("name", required=False)
 def install(source, name):
-    """
-    Install a plugin from PyPI, Git, or a URL.
-    """
+    """Install a plugin from PyPI, Git, or a URL."""
+
     try:
         plugin_installer.install(source, name)
+
     except Exception as exc:
         raise click.ClickException(
             f"Plugin installation failed: {exc}"
@@ -264,12 +289,12 @@ def install(source, name):
 @plugin.command("remove")
 @click.argument("name", required=True)
 def remove(name):
-    """
-    Remove an installed plugin.
-    """
+    """Remove an installed plugin."""
+
     try:
         if plugin_installer.uninstall(name):
             click.echo(f"Removed {name}")
+
     except Exception as exc:
         raise click.ClickException(
             f"Plugin removal failed: {exc}"
@@ -285,14 +310,15 @@ def remove(name):
     help="Upgrade all pinned plugins.",
 )
 def upgrade(name, all_):
-    """
-    Upgrade one or all installed plugins.
-    """
+    """Upgrade one or all installed plugins."""
+
     try:
         if all_:
             plugin_installer.upgrade_all()
+
         elif name:
             plugin_installer.upgrade(name)
+
         else:
             raise click.ClickException(
                 "Provide a plugin name or use --all."
@@ -308,37 +334,69 @@ def upgrade(name, all_):
 
 
 @plugin.command("publish")
-@click.argument("path", type=click.Path(exists=True, file_okay=False))
+@click.argument(
+    "path",
+    type=click.Path(
+        exists=True,
+        file_okay=False,
+        path_type=Path,
+    ),
+)
 def publish(path):
-    """
-    Package a plugin for marketplace publishing.
-    """
-    plugin_path = Path(path)
+    """Package a plugin for marketplace publishing."""
+
+    plugin_path = path.resolve()
+
+    archive_path = (
+        plugin_path.parent / f"{plugin_path.name}.zip"
+    )
+
+    excluded_directories = {
+        ".git",
+        ".venv",
+        "venv",
+        "__pycache__",
+        ".pytest_cache",
+        ".mypy_cache",
+        "build",
+        "dist",
+    }
 
     try:
-        with tempfile.TemporaryDirectory() as tmp:
-            zip_path = Path(tmp) / f"{plugin_path.name}.zip"
+        with zipfile.ZipFile(
+            archive_path,
+            "w",
+            zipfile.ZIP_DEFLATED,
+        ) as archive:
 
-            with zipfile.ZipFile(
-                zip_path,
-                "w",
-                zipfile.ZIP_DEFLATED,
-            ) as archive:
+            for file in plugin_path.rglob("*"):
+                if not file.is_file():
+                    continue
 
-                for file in plugin_path.rglob("*"):
-                    if file.is_file():
-                        archive.write(
-                            file,
-                            file.relative_to(plugin_path),
-                        )
+                relative = file.relative_to(plugin_path)
 
-            click.echo(
-                f"Plugin packaged successfully: {zip_path}"
-            )
+                if any(
+                    part in excluded_directories
+                    for part in relative.parts
+                ):
+                    continue
 
-            click.echo(
-                "Marketplace upload is not yet implemented."
-            )
+                archive.write(
+                    file,
+                    relative,
+                )
+
+        click.secho(
+            "\nPlugin packaged successfully!",
+            fg="green",
+            bold=True,
+        )
+
+        click.echo(f"Archive: {archive_path}")
+
+        click.echo(
+            "Marketplace upload is not yet implemented."
+        )
 
     except Exception as exc:
         raise click.ClickException(
@@ -348,9 +406,8 @@ def publish(path):
 
 @plugin.command("check")
 def check():
-    """
-    Validate installed plugins against plugins.lock.
-    """
+    """Validate installed plugins against plugins.lock."""
+
     try:
         errors, warnings = plugin_installer.check_plugins()
 
@@ -362,13 +419,21 @@ def check():
             return
 
         if errors:
-            click.secho("\nErrors:", fg="red", bold=True)
+            click.secho(
+                "\nErrors:",
+                fg="red",
+                bold=True,
+            )
 
             for error in errors:
                 click.echo(f"  - {error}")
 
         if warnings:
-            click.secho("\nWarnings:", fg="yellow", bold=True)
+            click.secho(
+                "\nWarnings:",
+                fg="yellow",
+                bold=True,
+            )
 
             for warning in warnings:
                 click.echo(f"  - {warning}")
@@ -387,5 +452,10 @@ def check():
 
 
 def register_plugin_commands(cli):
+    """Register plugin commands under the main CLI."""
+
     for name, command in plugin.commands.items():
-        cli.add_command(command, name=f"plugin:{name}")
+        cli.add_command(
+            command,
+            name=f"plugin:{name}",
+        )

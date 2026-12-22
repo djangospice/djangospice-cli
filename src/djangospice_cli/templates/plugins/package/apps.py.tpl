@@ -8,4 +8,4 @@ class $plugin_class_name(AppConfig):
     verbose_name = "$verbose_name"
 
 
-namespace = ${class_name}Config.namespace
+namespace = ${plugin_class_name}.namespace

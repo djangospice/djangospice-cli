@@ -1,8 +1,8 @@
 
-from pathlib import Path
-
 from djangospice_cli.utils import safe_path
 from djangospice_cli.generators.generator import Generator
+
+from .files import AppFiles
 
 
 class AppGenerator(Generator):
@@ -17,14 +17,14 @@ class AppGenerator(Generator):
 
     def generate(self):
         """
-        Prepare the application structure for generation.
+        Generate an application from its AppFiles definition.
 
         Supports:
             --minimal: Generate only essential application files.
             Default:   Generate the complete application structure.
 
-        All files are staged as artifacts. No filesystem writes are
-        performed here; the GeneratorManager handles committing them.
+        All files are staged as artifacts. Filesystem writes are
+        handled separately by GeneratorManager.
         """
 
         apps_root = safe_path(
@@ -43,51 +43,9 @@ class AppGenerator(Generator):
                 "Use --force to overwrite its generated files."
             )
 
-        # Application-specific template namespace.
-        template_root = (
-            Path("templates") / self.file_name
+        app_files = AppFiles.resolve(
+            minimal=self.options.get("minimal", False),
         )
-
-        # Essential application files.
-        files = {
-            "__init__.py": "",
-            "urls.py": "",
-            "apps.py": self.render_template("apps.py.tpl"),
-            "schedule.py": self.render_template(
-                safe_path(
-                    self.builtin_templates_path,
-                    "modules/schedule/schedule.py.tpl",
-                )
-            ),
-        }
-
-        minimal = self.options.get("minimal", False)
-
-        # Standard application structure.
-        if not minimal:
-            files.update({
-                "api/__init__.py": "",
-                "models/__init__.py": "",
-                "views/__init__.py": "",
-                "forms/__init__.py": "",
-                "tables/__init__.py": "",
-                "filters/__init__.py": "",
-                "widgets/__init__.py": "",
-                "components/__init__.py": "",
-                "events/__init__.py": "",
-                "listeners/__init__.py": "",
-                "jobs/__init__.py": "",
-                "notifications/__init__.py": "",
-                "mails/__init__.py": "",
-
-                # Template package.
-                "templates/__init__.py": "",
-
-                f"{template_root.as_posix()}/views/.gitkeep": "",
-                f"{template_root.as_posix()}/widgets/.gitkeep": "",
-                f"{template_root.as_posix()}/components/.gitkeep": "",
-                f"{template_root.as_posix()}/mails/.gitkeep": "",
-            })
 
         targets = []
 
@@ -98,24 +56,53 @@ class AppGenerator(Generator):
         )
 
         if not apps_init.exists():
-            self.prepare_artifact(
-                apps_init,
-                "",
-            )
-            targets.append(apps_init)
-
-        # Prepare application files and directories.
-        for filename, content in files.items():
-            target = safe_path(
-                app_path,
-                filename,
+            targets.append(
+                self.prepare_artifact(apps_init, "")
             )
 
-            self.prepare_artifact(
-                target,
-                content,
+        # Prepare ordinary files.
+        for filename, content in app_files.files.items():
+            filename = filename.format(
+                app_name=self.file_name,
             )
 
-            targets.append(target)
+            target = safe_path(app_path, filename)
+
+            targets.append(
+                self.prepare_artifact(target, content)
+            )
+
+        # Render application templates.
+        for filename, template in app_files.templates.items():
+            filename = filename.format(
+                app_name=self.file_name,
+            )
+
+            target = safe_path(app_path, filename)
+
+            content = self.render_template(template)
+
+            targets.append(
+                self.prepare_artifact(target, content)
+            )
+
+        # Render Djangospice built-in templates.
+        for filename, template in app_files.builtin_templates.items():
+            filename = filename.format(
+                app_name=self.file_name,
+            )
+
+            template_path = safe_path(
+                self.builtin_templates_path,
+                template,
+            )
+
+            target = safe_path(app_path, filename)
+
+            content = self.render_template(template_path)
+
+            targets.append(
+                self.prepare_artifact(target, content)
+            )
 
         return self.result(targets)

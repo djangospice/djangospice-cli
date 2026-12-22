@@ -1,8 +1,5 @@
-
 from dataclasses import dataclass
 from pathlib import Path
-
-from djangospice_cli.utils import safe_path
 
 from .naming import PluginNames
 
@@ -11,55 +8,44 @@ from .naming import PluginNames
 class PluginLayout:
     output_root: Path
     repository: Path
+    source: Path
     package: Path
+    namespace_directories: tuple[Path, ...]
 
 
 class PluginLayoutResolver:
+    """Resolve plugin repository and Python package locations."""
 
     @staticmethod
-    def resolve(
-        project_root: Path,
-        output_dir: Path,
-        names: PluginNames,
-    ) -> PluginLayout:
+    def resolve(project_root: Path, output_dir: Path, names: PluginNames) -> PluginLayout:
+
         project_root = Path(project_root).resolve()
-        output_dir = Path(output_dir)
+        output_dir = Path(output_dir).expanduser()
 
-        # Resolve the output directory relative to the project root.
-        if output_dir.is_absolute():
-            try:
-                relative_output = output_dir.resolve().relative_to(
-                    project_root
-                )
-            except ValueError as exc:
-                raise ValueError(
-                    "Plugin output directory must be inside "
-                    f"the project root: {project_root}"
-                ) from exc
-        else:
-            relative_output = output_dir
-
-        output_root = safe_path(
-            project_root,
-            relative_output,
+        # Relative output directories are resolved against project_root.
+        # Absolute output directories can be anywhere on the filesystem.
+        output_root = (
+            output_dir.resolve()
+            if output_dir.is_absolute()
+            else (project_root / output_dir).resolve()
         )
 
-        repository = safe_path(
-            project_root,
-            output_root / names.repo_name,
-        )
+        repository = output_root / names.repo_name
+        source = repository / "src"
 
-        # The package directory follows the Python module namespace.
-        package_parts = names.module_name.split(".")
-        package_relative = Path(*package_parts)
+        parts = names.module_name.split(".")
+        package = source.joinpath(*parts)
 
-        package = safe_path(
-            project_root,
-            repository / package_relative,
+        # Parent package directories only.
+        parent_package_directories = tuple(
+            source.joinpath(*parts[:index])
+            for index in range(1, len(parts))
         )
 
         return PluginLayout(
             output_root=output_root,
             repository=repository,
+            source=source,
             package=package,
+            namespace_directories=parent_package_directories,
         )

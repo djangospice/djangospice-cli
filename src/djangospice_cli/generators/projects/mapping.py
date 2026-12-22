@@ -56,7 +56,7 @@ APPLICATION_FILES = {
         "migrations/0001_initial.py",
         "management/__init__.py",
         "management/commands/__init__.py",
-        "management/commands/create_superuser.py",
+        "management/commands/createadmin.py",
     ),
 
     "home": (
