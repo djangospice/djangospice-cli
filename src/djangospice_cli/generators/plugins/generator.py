@@ -210,6 +210,12 @@ class PluginGenerator(Generator):
 
         # Generate distribution-level files.
         repository_files = {
+            ".gitattributes": self.render_template(
+                ".gitattributes.tpl"
+            ),
+            ".gitignore": self.render_template(
+                ".gitignore.tpl"
+            ),
             "plugin.json": self.render_template(
                 "plugin.json.tpl"
             ),
