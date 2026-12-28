@@ -39,6 +39,7 @@ PROJECT_FILES = {
     "static/js/libs.js": "static/js/libs.js.tpl",
     "static/css/app.css": "static/css/app.css.tpl",
     "static/css/theme.css": "static/css/theme.css.tpl",
+    "static/css/sources.css": "static/css/sources.css.tpl",
 }
 
 
