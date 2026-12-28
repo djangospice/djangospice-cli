@@ -38,8 +38,6 @@ APPS = [
     "crispy_forms",
     "crispy_tailwind",
     "widget_tweaks",
-    "django_tables2",
-    "django_filters",
     "simple_menu",
 
     # Data management
