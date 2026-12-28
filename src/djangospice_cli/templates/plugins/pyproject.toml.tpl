@@ -15,6 +15,7 @@ requires-python = ">=$python_version"
 
 dependencies = [
     "Django>=6.0",
+    "djangospice>=0.1",
 ]
 
 [tool.hatch.build.targets.wheel]
