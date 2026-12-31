@@ -6,9 +6,6 @@ from .mixins.validation import ValidateOptionsMixin
 from .mixins.results import ResultMixin
 from .mixins.transaction import TransactionMixin
 
-from .conf import MODEL_GENERATORS
-
-
 class GeneratorManager(
     ModelDependencyMixin,
     ValidateOptionsMixin,
@@ -27,7 +24,7 @@ class GeneratorManager(
     def __init__(self, project_root=None):
         self.project_root = Path(project_root or Path.cwd()).resolve()
 
-    def generate(self, generator, name, **options):
+    def generate(self, generator:str, name:str, **options):
         generator = generator.lower()
 
         listener_name = options.pop("listener", None)
@@ -56,13 +53,6 @@ class GeneratorManager(
                 second_generator="listener",
                 second_name=name,
                 second_options={"event": event_name},
-                options=options,
-            )
-
-        if generator in MODEL_GENERATORS:
-            return self._generate_with_model(
-                generator=generator,
-                name=name,
                 options=options,
             )
 

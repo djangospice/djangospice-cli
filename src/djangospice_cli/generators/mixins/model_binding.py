@@ -11,7 +11,7 @@ class ModelBindingMixin:
 
         if not model:
             raise ValueError(
-                f"A model is required for {self.generator_name}. "
+                f"A model is required for {self.name}. "
                 "Use --model ModelName."
             )
 

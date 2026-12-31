@@ -1,25 +1,61 @@
 from typing import Any
 
 from djangospice_cli.utils import safe_path, pascal_case, snake_case
-
-from .generator import Generator
-from .apps import AppGenerator as BaseAppGenerator
-from .mixins import TemplateScaffoldMixin, NamespacedTemplateMixin, ModelBindingMixin
-from .decorators import register_generator
-from .modules import ModuleGenerator
+from djangospice_cli.generators.generator import Generator
+from djangospice_cli.generators.mixins import TemplateScaffoldMixin, NamespacedTemplateMixin
+from djangospice_cli.generators.decorators import register_generator
 
 
+class ModuleGenerator(Generator):
 
-@register_generator("app")
-class AppGenerator(BaseAppGenerator):
-    """Generate a complete Djangospice application structure."""
+    module_directory = None
+    apps_directory = "apps"
+
+    
+    def output_directory(self):
+        apps_root = safe_path(self.project_root, self.apps_directory)
+
+        if self.custom_path:
+            base = safe_path(self.project_root, self.custom_path)
+        elif self.app:
+            base = safe_path(apps_root, self.app)
+        else:
+            base = apps_root
+
+        if self.module_directory:
+            base = safe_path(base, self.module_directory)
+
+        return base
 
 
-@register_generator("widget")
+    def build_content(self):
+        """
+        Render the module's source content.
+        """
+        return self.render_template()
+
+    def generate(self):
+        """
+        Prepare the Python module without writing it.
+        """
+        content = self.build_content()
+
+        filename = f"{self.file_name}.py"
+
+        target = self.output_file(filename)
+
+        self.prepare_file(
+            filename,
+            content,
+        )
+
+        return self.result([target])
+
+
+@register_generator
 class WidgetGenerator(NamespacedTemplateMixin, TemplateScaffoldMixin, ModuleGenerator):
-    """Generate a Djangospice widget and its optional HTML template."""
-
-    generator_name = "widget"
+    name = "widget"
+    command = "make:widget"
     description = "Create a Djangospice widget."
 
     module_directory = "widgets"
@@ -30,11 +66,10 @@ class WidgetGenerator(NamespacedTemplateMixin, TemplateScaffoldMixin, ModuleGene
     template_subdirectory = "widgets"
 
 
-@register_generator("component")
+@register_generator
 class ComponentGenerator(NamespacedTemplateMixin, TemplateScaffoldMixin, ModuleGenerator):
-    """Generate a Djangospice component and its optional HTML template."""
-
-    generator_name = "component"
+    name = "component"
+    command = "make:component"
     description = "Create a Djangospice component."
 
     module_directory = "components"
@@ -45,11 +80,10 @@ class ComponentGenerator(NamespacedTemplateMixin, TemplateScaffoldMixin, ModuleG
     template_subdirectory = "components"
 
 
-@register_generator("view")
+@register_generator
 class ViewGenerator(NamespacedTemplateMixin, TemplateScaffoldMixin, ModuleGenerator):
-    """Generate a Djangospice view and its optional HTML template."""
-
-    generator_name = "view"
+    name = "view"
+    command = "make:view"
     description = "Create a Djangospice view."
 
     module_directory = "views"
@@ -60,11 +94,10 @@ class ViewGenerator(NamespacedTemplateMixin, TemplateScaffoldMixin, ModuleGenera
     template_subdirectory = "views"
 
 
-@register_generator("event")
+@register_generator
 class EventGenerator(ModuleGenerator):
-    """Generate a Djangospice event."""
-
-    generator_name = "event"
+    name = "event"
+    command = "make:event"
     description = "Create a Djangospice event."
 
     module_directory = "events"
@@ -72,11 +105,10 @@ class EventGenerator(ModuleGenerator):
     default_template = "event.py.tpl"
 
 
-@register_generator("listener")
+@register_generator
 class ListenerGenerator(ModuleGenerator):
-    """Generate a Djangospice event listener."""
-
-    generator_name = "listener"
+    name = "listener"
+    command = "make:listener"
     description = "Create a Djangospice event listener."
 
     module_directory = "listeners"
@@ -123,11 +155,10 @@ class ListenerGenerator(ModuleGenerator):
         return context
 
 
-@register_generator("job")
+@register_generator
 class JobGenerator(ModuleGenerator):
-    """Generate a Djangospice background job."""
-
-    generator_name = "job"
+    name = "job"
+    command = "make:job"
     description = "Create a Djangospice job."
 
     module_directory = "jobs"
@@ -135,11 +166,10 @@ class JobGenerator(ModuleGenerator):
     default_template = "job.py.tpl"
 
 
-@register_generator("notification")
+@register_generator
 class NotificationGenerator(ModuleGenerator):
-    """Generate a Djangospice notification."""
-
-    generator_name = "notification"
+    name = "notification"
+    command = "make:notification"
     description = "Create a Djangospice notification."
 
     module_directory = "notifications"
@@ -147,11 +177,10 @@ class NotificationGenerator(ModuleGenerator):
     default_template = "notification.py.tpl"
 
 
-@register_generator("mail")
+@register_generator
 class MailGenerator(ModuleGenerator):
-    """Generate a Djangospice mailable and its optional HTML template."""
-
-    generator_name = "mail"
+    name = "mail"
+    command = "make:mail"
     description = "Create a Djangospice mailable."
 
     module_directory = "mails"
@@ -160,11 +189,10 @@ class MailGenerator(ModuleGenerator):
     template_subdirectory = "mails"
 
 
-@register_generator("model")
+@register_generator
 class ModelGenerator(ModuleGenerator):
-    """Generate a Django model."""
-
-    generator_name = "model"
+    name = "model"
+    command = "make:model"
     description = "Create a Djangospice model."
 
     module_directory = "models"
@@ -172,62 +200,10 @@ class ModelGenerator(ModuleGenerator):
     default_template = "model.py.tpl"
 
 
-@register_generator("form")
-class FormGenerator(ModelBindingMixin, ModuleGenerator):
-    """Generate a Djangospice form."""
-
-    generator_name = "form"
-    description = "Create a Djangospice form."
-
-    module_directory = "forms"
-    template_directory = "modules/form"
-    default_template = "form.py.tpl"
-
-
-@register_generator("table")
-class TableGenerator(ModelBindingMixin, ModuleGenerator):
-    """Generate a Djangospice table."""
-
-    generator_name = "table"
-    description = "Create a Djangospice table."
-
-    module_directory = "tables"
-    template_directory = "modules/table"
-    default_template = "table.py.tpl"
-
-
-@register_generator("tablewidget")
-class TableWidgetGenerator(ModelBindingMixin, ModuleGenerator):
-    """Generate a Djangospice table widget."""
-
-    generator_name = "tablewidget"
-    description = "Create a Djangospice table widget."
-
-    module_directory = "widgets"
-    template_directory = "modules/tablewidget"
-    default_template = "tablewidget.py.tpl"
-
-
-@register_generator("filter")
-class FilterGenerator(ModelBindingMixin, ModuleGenerator):
-    """Generate a Djangospice filter."""
-
-    generator_name = "filter"
-    description = "Create a Djangospice filter."
-
-    module_directory = "filters"
-    template_directory = "modules/filter"
-    default_template = "filter.py.tpl"
-
-
-@register_generator("schedule")
+@register_generator
 class ScheduleGenerator(Generator):
-    """
-    Create an application's schedule registration module
-    only when it does not already exist.
-    """
-
-    generator_name = "schedule"
+    name = "schedule"
+    command = "make:schedule"
     description = "Create an application's schedule registration module."
 
     template_directory = "modules/schedule"

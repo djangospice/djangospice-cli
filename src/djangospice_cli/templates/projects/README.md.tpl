@@ -120,16 +120,6 @@ $project_slug/
 │
 ├── assets/
 │
-├── bin/
-│   ├── stubs/
-│   ├── service/
-│   │   ├── app.sh
-│   │   ├── queue.sh
-│   │   ├── schedule.sh
-│   │   └── scheduler.sh
-│   ├── manage.sh
-│   └── deploy.sh
-│
 ├── config/
 │   ├── settings/
 │   │   ├── __init__.py
@@ -168,7 +158,6 @@ $project_slug/
 ├── .gitattributes
 │
 ├── manage.py
-├── server.py
 ├── package.json
 ├── vite.config.js
 └── README.md
@@ -180,10 +169,6 @@ $project_slug/
 | ------------------ | -------------------------------------------------------- |
 | `apps/`            | Project applications                                     |
 | `assets/`          | Frontend source assets                                   |
-| `bin/`             | Deployment and service management scripts                |
-| `bin/stubs/`       | Supervisor configuration templates                       |
-| `bin/service/`     | Individual service scripts                               |
-| `config/`          | Django project configuration                             |
 | `config/settings/` | Environment-specific Django settings                     |
 | `errors/`          | Error handling, exceptions and middleware                |
 | `media/`           | User-uploaded files                                      |
@@ -191,7 +176,6 @@ $project_slug/
 | `static/`          | Collected static files                                   |
 | `templates/`       | Project-level Django templates                           |
 | `manage.py`        | Django management entry point                            |
-| `server.py`        | Production deployment and service management entry point |
 
 ## Configuration
 
@@ -247,12 +231,6 @@ apps/
     ├── models/
     │   └── __init__.py
     ├── views/
-    │   └── __init__.py
-    ├── forms/
-    │   └── __init__.py
-    ├── tables/
-    │   └── __init__.py
-    ├── filters/
     │   └── __init__.py
     ├── widgets/
     │   └── __init__.py
@@ -349,171 +327,6 @@ If pytest is installed:
 ```bash
 pytest
 ```
-
-## Production Deployment
-
-Djangospice projects include `server.py`, a unified entry point for production deployment and service management.
-
-It delegates operations to scripts inside `bin/`. Production deployment and service management do not require a globally installed Djangospice CLI.
-
-The deployment scripts are designed for supported Linux servers, particularly Debian and Ubuntu.
-
-### 1. Prepare the production server
-
-Clone the project:
-
-```bash
-git clone <repository-url>
-cd $project_slug
-```
-
-The server should have access to:
-
-- Python 3.12+
-- Node.js and npm
-- PostgreSQL or another supported database
-- Redis
-- Git
-
-### 2. Configure production environment
-
-The deployment process creates `.env` from `.env-example` if it does not already exist.
-
-Before starting the application, configure the production environment variables.
-
-At minimum:
-
-```env
-DJANGO_SETTINGS_MODULE=config.settings.production
-DJANGO_DEBUG=False
-```
-
-Also configure:
-
-- Production database credentials.
-- Redis connection settings.
-- Allowed hosts.
-- Any required external service credentials.
-
-Protect the production `.env` file and never commit production secrets to source control.
-
-### 3. Deploy the application
-
-Run:
-
-```bash
-sudo python3 server.py deploy
-```
-
-The deployment process, implemented in `bin/deploy.sh`, handles the configured server and application preparation tasks, including:
-
-- Installing required system packages.
-- Creating the application service account.
-- Creating the project virtual environment if necessary.
-- Installing production Python dependencies.
-- Preparing application directories and permissions.
-- Generating Supervisor configurations.
-- Configuring and updating Supervisor.
-- Running Django database migrations.
-- Collecting static files.
-
-Ensure the production environment is correctly configured before deployment.
-
-### 4. Build frontend assets
-
-Build production frontend assets:
-
-```bash
-npm install
-npm run build
-```
-
-If frontend asset compilation is included in `bin/deploy.sh`, this step is handled by deployment.
-
-### 5. Manage production services
-
-Use `server.py` to manage the application's Supervisor services.
-
-Start all services:
-
-```bash
-sudo python3 server.py start
-```
-
-Stop all services:
-
-```bash
-sudo python3 server.py stop
-```
-
-Restart all services:
-
-```bash
-sudo python3 server.py restart
-```
-
-Check service status:
-
-```bash
-sudo python3 server.py status
-```
-
-Reload Supervisor configuration:
-
-```bash
-sudo python3 server.py reload
-```
-
-Individual services can also be managed.
-
-```bash
-sudo python3 server.py start app
-sudo python3 server.py start queue
-sudo python3 server.py start schedule
-sudo python3 server.py start scheduler
-```
-
-Restart an individual service:
-
-```bash
-sudo python3 server.py restart queue
-```
-
-### Production services
-
-| Service     | Responsibility                            |
-| ----------- | ----------------------------------------- |
-| `app`       | Runs the web application                  |
-| `queue`     | Processes background jobs                 |
-| `scheduler` | Publishes due schedules using Celery Beat |
-| `schedule`  | Executes published scheduled jobs         |
-
-### 6. Deploy application updates
-
-After pulling application changes:
-
-```bash
-git pull
-sudo python3 server.py deploy
-```
-
-The deployment script repeats its configured deployment operations.
-
-Review `bin/deploy.sh` to understand which operations are performed on every deployment.
-
-### Deployment scripts
-
-| File                       | Responsibility                                |
-| -------------------------- | --------------------------------------------- |
-| `server.py`                | Unified production management entry point     |
-| `bin/deploy.sh`            | Server preparation and application deployment |
-| `bin/manage.sh`            | Supervisor service management                 |
-| `bin/service/app.sh`       | Web application service configuration         |
-| `bin/service/queue.sh`     | Background queue service configuration        |
-| `bin/service/scheduler.sh` | Celery Beat scheduler service configuration   |
-| `bin/service/schedule.sh`  | Scheduled job execution service configuration |
-
-**Important:** Production deployment uses Supervisor to manage application processes. Review and configure deployment scripts for the target server environment before execution.
 
 ## License
 

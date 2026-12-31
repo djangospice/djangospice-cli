@@ -6,5 +6,5 @@ $event_import
 $listener_decorator
 class ${class_name}(EventListener, ShouldQueue):
 
-    def handle(self, event:${event_class}, *args, **kwargs):
+    def handle(self, event: ${event_class}, *args, **kwargs):
         pass

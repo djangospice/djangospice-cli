@@ -1,5 +1,5 @@
-from djangospice.db.models import BaseModel
+from djangospice.db.models import Model
 
 
-class ${class_name}(BaseModel):
+class ${class_name}(Model):
     pass

@@ -13,13 +13,12 @@ from .layout import ProjectLayoutResolver
 
 class ProjectGenerator(Generator):
 
-    generator_name = "project"
+    name = "project"
     description = "Create a Djangospice project."
 
     template_directory = "projects"
     default_template = "manage.py.tpl"
     apps_directory = "apps"
-    bin_directory = "bin"
 
     DEFAULT_APPLICATIONS = (
         "users",
@@ -114,41 +113,6 @@ class ProjectGenerator(Generator):
             env_content,
         )
 
-    def _prepare_bin_files(self):
-
-        source_directory = (
-            self.builtin_templates_path
-            / self.template_directory
-            / self.bin_directory
-        )
-
-        if not source_directory.is_dir():
-            return
-
-        for source_file in source_directory.rglob("*"):
-
-            if not source_file.is_file():
-                continue
-
-            relative_path = source_file.relative_to(
-                source_directory
-            )
-
-            target = (
-                self.layout.project_directory
-                / self.bin_directory
-                / relative_path
-            )
-
-            content = source_file.read_text(encoding="utf-8")
-            mode = stat.S_IMODE(source_file.stat().st_mode)
-
-            self.prepare_artifact(
-                target,
-                content,
-                mode=mode,
-            )
-
     def _prepare_application(self, app_name):
 
         if app_name not in APPLICATION_FILES:
@@ -208,7 +172,6 @@ class ProjectGenerator(Generator):
 
         self._prepare_project_files()
         self._prepare_environment()
-        self._prepare_bin_files()
         self._prepare_directories()
 
         for app_name in self.applications:

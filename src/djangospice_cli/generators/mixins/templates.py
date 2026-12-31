@@ -40,7 +40,7 @@ class TemplateScaffoldMixin:
         if not self.app:
             raise ValueError(
                 f"An application must be specified to generate the "
-                f"{self.generator_name} template."
+                f"{self.name} template."
             )
 
         app_name = Path(self.app).name
@@ -67,7 +67,7 @@ class TemplateScaffoldMixin:
 
         if not self.companion_template:
             raise ValueError(
-                f"{self.generator_name} does not support companion templates."
+                f"{self.name} does not support companion templates."
             )
 
         output_path = self.get_template_output_path()

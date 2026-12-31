@@ -6,37 +6,24 @@ class GeneratorRegistry:
 
     def __init__(self):
         self._generators = {}
-        self._aliases = {}
 
-    def register(self, name, generator, aliases=None):
-        if not isinstance(name, str) or not name.strip():
-            raise ValueError("Generator name is required.")
-
-        if not isinstance(generator, type) or not issubclass(
-            generator, Generator
-        ):
+    def register(self, generator: type[Generator]):
+      
+        if not isinstance(generator, type) or not issubclass(generator, Generator):
             raise TypeError(
                 "A generator must be a class derived from Generator."
             )
 
-        key = name.strip().lower()
+        key = generator.name.strip().lower()
 
-        if key in self._generators or key in self._aliases:
+        if key in self._generators:
             raise ValueError(f"Generator '{key}' is already registered.")
 
         self._generators[key] = generator
 
-        for alias in aliases or getattr(generator, "aliases", ()):
-            alias = alias.strip().lower()
-
-            if alias in self._generators or alias in self._aliases:
-                raise ValueError(f"Generator alias '{alias}' is already registered.")
-
-            self._aliases[alias] = key
-
         return generator
 
-    def unregister(self, name):
+    def unregister(self, name: str):
         key = self.resolve(name)
 
         if key is None:
@@ -44,23 +31,16 @@ class GeneratorRegistry:
 
         self._generators.pop(key, None)
 
-        self._aliases = {
-            alias: target
-            for alias, target in self._aliases.items()
-            if target != key
-        }
-
         return True
 
-    def resolve(self, name):
+    def resolve(self, name: str):
         key = name.strip().lower()
 
         if key in self._generators:
             return key
 
-        return self._aliases.get(key)
 
-    def get(self, name):
+    def get(self, name: str):
         key = self.resolve(name)
 
         if key is None:
@@ -74,8 +54,8 @@ class GeneratorRegistry:
     def names(self):
         return sorted(self._generators.keys())
 
-    def aliases(self):
-        return self._aliases.copy()
+    def generators(self):
+        return self._generators.values()
 
     def clear(self):
         self._generators.clear()

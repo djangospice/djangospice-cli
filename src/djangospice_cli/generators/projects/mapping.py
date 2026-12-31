@@ -1,6 +1,5 @@
 PROJECT_FILES = {
     "manage.py": "manage.py.tpl",
-    "server.py": "server.py.tpl",
     "README.md": "README.md.tpl",
     ".editorconfig": ".editorconfig.tpl",
     ".gitattributes": ".gitattributes.tpl",

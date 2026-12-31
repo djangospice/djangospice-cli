@@ -1,5 +1,7 @@
-from .generator import AppGenerator
+from .app import AppGenerator
+from . import modules
 
 __all__ = [
-    "AppGenerator"
+    "AppGenerator",
+    "modules"
 ]
