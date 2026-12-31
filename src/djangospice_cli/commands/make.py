@@ -1,6 +1,6 @@
 
 import click
-from djangospice_cli.generators.conf import MODEL_GENERATORS,TEMPLATE_GENERATORS
+from djangospice_cli.generators.conf import TEMPLATE_GENERATORS
 from djangospice_cli.generators.manager import GeneratorManager
 from djangospice_cli.generators.registry import registry
 
@@ -52,19 +52,6 @@ def execute_make_command(
         raise click.UsageError(
             "Template generation is supported by views, widgets "
             "and components."
-        )
-
-    # Model binding validation.
-    if model and generator not in MODEL_GENERATORS:
-        raise click.UsageError(
-            "--model can only be used with form, table and filter generators."
-        )
-
-    if generator in MODEL_GENERATORS and not model:
-        raise click.UsageError(
-            f"The {generator} generator requires --model. "
-            f"Example: djangospice make:{generator} My{generator.title()} "
-            "--app myapp --model MyModel"
         )
 
     # Event and listener validation.
@@ -253,9 +240,10 @@ def register_make_commands(cli):
     The generator registry is the single source of truth.
     """
 
-    for generator_name in sorted(registry.all().keys()):
-
-        command_name = f"make:{generator_name}"
+    for generator in registry.generators():
+        generator_name = generator.name
+        command_name = generator.command
+        
 
         # Avoid duplicate registration.
         if command_name in cli.commands:

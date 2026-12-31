@@ -6,11 +6,12 @@ from importlib.metadata import version, PackageNotFoundError
 from .commands.django import Django
 from .commands.project import create_project
 from .commands.info import project_info
-from .commands.app import run_app
+from .commands.serve import run_app
 from .commands.workers import queue_work, schedule_work, schedule_beat
 from .commands.install import install_dev, install_prod
 from .commands.make import register_make_commands
 from .commands.plugin import  register_plugin_commands
+from .commands.deploy import  register_deploy_commands
 
 
 def get_version():
@@ -63,3 +64,4 @@ for command in commands:
 
 register_make_commands(cli)
 register_plugin_commands(cli)
+register_deploy_commands(cli)

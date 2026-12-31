@@ -6,9 +6,3 @@ TEMPLATE_GENERATORS = {
     "mailable",
 }
 
-MODEL_GENERATORS = {
-    "form",
-    "table",
-    "filter",
-    "tablewidget"
-}

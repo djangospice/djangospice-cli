@@ -1,14 +1,15 @@
 
 from djangospice_cli.utils import safe_path
 from djangospice_cli.generators.generator import Generator
+from djangospice_cli.generators.decorators import register_generator
 
 from .files import AppFiles
 
 
+@register_generator
 class AppGenerator(Generator):
-    """Generate the directory structure for a Djangospice application."""
-
-    generator_name = "app"
+    name = "app"
+    command = "make:app"
     description = "Create a Djangospice application."
 
     template_directory = "apps"

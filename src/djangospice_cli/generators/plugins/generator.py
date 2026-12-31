@@ -12,7 +12,7 @@ class PluginGenerator(Generator):
     """Generate an installable Djangospice plugin."""
 
     project_entry_point = "djangospice"
-    generator_name = "plugin"
+    name = "plugin"
     description = "Create a Djangospice plugin."
 
     template_directory = "plugins"

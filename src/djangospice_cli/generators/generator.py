@@ -2,6 +2,9 @@
 from abc import ABC, abstractmethod
 from pathlib import Path
 from string import Template
+from typing import ClassVar
+
+from slugify import slugify
 
 from djangospice_cli.utils import (
     safe_path,
@@ -14,11 +17,18 @@ from djangospice_cli.utils import (
 
 class Generator(ABC):
 
-    generator_name = None
+    name: ClassVar[str] = None
+    command: ClassVar[str] = None
     aliases = ()
     description = ""
     template_directory = None
     default_template = None
+
+    def __init_subclass__(cls, **kwargs):
+        super().__init_subclass__(**kwargs)
+
+        if "name" not in cls.__dict__:
+            cls.name = slugify(cls.__name__, separator="_")
 
     def __init__(
         self,
@@ -38,7 +48,7 @@ class Generator(ABC):
         self.artifact_name = proper_name(name) if name else None
 
         self.generator_type = (
-            self.generator_name or self.__class__.__name__
+            self.name or self.__class__.__name__
         )
 
         self.app = app
@@ -73,8 +83,6 @@ class Generator(ABC):
     @property
     def builtin_templates_path(self):
         return Path(__file__).parent.parent / "templates"
-
-
 
     def get_template_path(self, filename=None):
         """
